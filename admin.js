@@ -217,7 +217,6 @@ $("cadetForm").addEventListener("submit", async (e) => {
 
   data.photo = photoData;
   data.updatedAt = serverTimestamp();
-  data.updatedBy = toUsername(auth.currentUser.email);
 
   $("saveBtn").disabled = true;
   try {
@@ -292,7 +291,7 @@ $("officerForm").addEventListener("submit", async (e) => {
     const cred = await createUserWithEmailAndPassword(helper, toLogin(username), password);
     await signOut(helper);
     await setDoc(doc(db, "admins", cred.user.uid), {
-      username, role: "officer", addedAt: serverTimestamp(), addedBy: toUsername(auth.currentUser.email),
+      username, role: "officer", addedAt: serverTimestamp(),
     });
     $("o_ok").replaceChildren(
       document.createTextNode("Officer added. Give them: username "),
