@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#141414">
+  <title>Scan Cadet Card</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/iife/reader/index.js"></script>
+</head>
+<body>
+  <header class="top">
+    <img id="logo" alt="Crest">
+    <div>
+      <div class="t1" id="schoolName"></div>
+      <div class="t2">Card Scanner</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="panel">
+      <div class="viewer hidden" id="viewer">
+        <video id="video" playsinline muted></video>
+        <div class="aim"></div>
+      </div>
+      <div class="scan-help" id="status">Tap Start camera, then hold the card's barcode inside the box.</div>
+      <div class="toolbar" style="justify-content:center; padding: 0 18px">
+        <button class="btn" id="startBtn">Start camera</button>
+        <button class="btn ghost hidden" id="stopBtn">Stop</button>
+        <label class="btn ghost" style="margin:0; color:var(--ink)">
+          Use a photo
+          <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+        </label>
+      </div>
+      <div class="scan-help" style="padding-top:4px">Barcode damaged? Type the code printed under it:</div>
+      <form class="manual" id="manual">
+        <input type="text" id="code" placeholder="e.g. 7KQ2MX9RTB" maxlength="40" autocomplete="off" autocapitalize="characters">
+        <button class="btn" type="submit">Go</button>
+      </form>
+    </div>
+  </main>
+
+  <script type="module" src="scan.js"></script>
+</body>
+</html>
