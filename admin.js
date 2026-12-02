@@ -1,12 +1,12 @@
 import {
-  collection, doc, getDoc, setDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp,
+  collection, doc, getDoc, setDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, runTransaction,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   signInWithEmailAndPassword, signOut, onAuthStateChanged, getAuth, createUserWithEmailAndPassword, updatePassword,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { db, auth, STATUS, toLogin, toUsername } from "./firebase.js";
-import { school, firebaseConfig } from "./config.js";
+import { school, firebaseConfig, ID_PREFIX } from "./config.js";
 import { printCards } from "./card.js";
 import { setMenuUser, clearMenuExtras, addMenuItem } from "./nav.js";
 
@@ -22,6 +22,7 @@ let unsub = null;
 let unsubOfficers = null;
 let editingId = null;     // null = new cadet
 let photoData = "";       // data URL
+let autoSuggestion = "";  // the number the form filled in automatically
 const selected = new Set();
 
 // ---------- auth ----------
@@ -154,6 +155,36 @@ $("selAll").onchange = (e) => {
 };
 $("printSelBtn").onclick = () => printCards([...selected]);
 
+// ---------- cadet ID numbers (CUAC-2026-0001) ----------
+const thisYear = () => new Date().getFullYear();
+const fmtNo = (y, n) => `${ID_PREFIX}-${y}-${String(n).padStart(4, "0")}`;
+const noPattern = new RegExp(`^${ID_PREFIX}-(\\d{4})-(\\d{4,})$`, "i");
+
+// Highest number already used this year, from the live cadet list
+function highestInList(y) {
+  let max = 0;
+  cadets.forEach((c) => {
+    const m = noPattern.exec(c.cadetNo || "");
+    if (m && +m[1] === y) max = Math.max(max, parseInt(m[2], 10));
+  });
+  return max;
+}
+
+async function counterValue(y) {
+  try {
+    const snap = await getDoc(doc(db, "counters", String(y)));
+    return snap.exists() ? snap.data().last || 0 : 0;
+  } catch { return 0; }
+}
+
+async function fillAutoNumber() {
+  const y = thisYear();
+  const next = fmtNo(y, Math.max(await counterValue(y), highestInList(y)) + 1);
+  autoSuggestion = next;
+  $("f_cadetNo").value = next;
+}
+$("autoNoBtn").onclick = fillAutoNumber;
+
 // ---------- editor ----------
 const FIELDS = ["name", "cadetNo", "phone", "rank", "unit", "year", "status", "emergencyName", "emergencyPhone"];
 
@@ -167,6 +198,8 @@ function openEditor(c) {
   $("deleteBtn").classList.toggle("hidden", !c);
   $("linkLine").textContent = c ? "Card code: " + c.id : "A card code is created when you save. It never changes, even when you edit details.";
   $("formErr").textContent = "";
+  autoSuggestion = "";
+  if (!c) fillAutoNumber();   // new cadet: next number filled in for you
   $("editor").classList.remove("hidden");
   $("f_name").focus();
 }
@@ -212,6 +245,11 @@ $("cadetForm").addEventListener("submit", async (e) => {
   const data = {};
   FIELDS.forEach((f) => { data[f] = $("f_" + f).value.trim(); });
 
+  const isAuto = autoSuggestion && data.cadetNo.toUpperCase() === autoSuggestion.toUpperCase();
+  const match = noPattern.exec(data.cadetNo);
+  if (match) data.cadetNo = data.cadetNo.toUpperCase();
+  else if (!confirm(`"${data.cadetNo}" doesn't look like ${fmtNo(thisYear(), 1)}. Save it anyway?`)) return;
+
   const dup = cadets.find((c) => (c.cadetNo || "").toLowerCase() === data.cadetNo.toLowerCase() && c.id !== editingId);
   if (dup) { $("formErr").textContent = `Cadet ID ${data.cadetNo} is already used by ${dup.name}.`; return; }
 
@@ -220,8 +258,30 @@ $("cadetForm").addEventListener("submit", async (e) => {
 
   $("saveBtn").disabled = true;
   try {
-    await setDoc(doc(db, "cadets", editingId || newId()), data);
+    // A transaction, so two officers saving at the same moment never get the same number
+    await runTransaction(db, async (tx) => {
+      if (isAuto) {
+        const y = thisYear();
+        const ref = doc(db, "counters", String(y));
+        const snap = await tx.get(ref);
+        const last = snap.exists() ? snap.data().last || 0 : 0;
+        const n = Math.max(last, highestInList(y)) + 1;
+        data.cadetNo = fmtNo(y, n);
+        tx.set(ref, { last: n });
+      } else if (match) {
+        // A number typed by hand: move the counter past it so it's never handed out again
+        const ref = doc(db, "counters", match[1]);
+        const snap = await tx.get(ref);
+        const last = snap.exists() ? snap.data().last || 0 : 0;
+        const n = parseInt(match[2], 10);
+        if (n > last) tx.set(ref, { last: n });
+      }
+      tx.set(doc(db, "cadets", editingId || newId()), data);
+    });
     closeEditor();
+    if (isAuto && data.cadetNo !== autoSuggestion.toUpperCase()) {
+      alert(`${autoSuggestion} was just taken by another officer, so this cadet was saved as ${data.cadetNo}.`);
+    }
   } catch (err) {
     $("formErr").textContent = "Save failed: " + err.message;
   } finally {

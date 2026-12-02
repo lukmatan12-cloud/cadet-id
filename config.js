@@ -26,3 +26,6 @@ export const school = {
 // Officer usernames are turned into logins like "sgt.mensah@officers.cuac".
 // The domain doesn't need to exist. Don't change it after officers are added.
 export const LOGIN_DOMAIN = "officers.cuac";
+
+// Cadet ID numbers look like CUAC-2026-0001 (prefix, year registered, number)
+export const ID_PREFIX = "CUAC";

@@ -19,6 +19,20 @@ service cloud.firestore {
       allow list, create, update, delete: if isAdmin();
     }
 
+    // One counter per year for cadet ID numbers. It only ever goes up,
+    // so numbers of deleted cadets are never handed out again.
+    match /counters/{year} {
+      allow get: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["last"])
+        && request.resource.data.last is int;
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly(["last"])
+        && request.resource.data.last is int
+        && request.resource.data.last > resource.data.last;
+      allow list, delete: if false;
+    }
+
     // Officer list. Each officer can read their own entry.
     // Only the head admin can see all officers, add officers, or remove them.
     // The head admin entry itself can only be created in the Firebase console.

@@ -108,7 +108,13 @@
       </div>
       <div class="grid2">
         <div><label for="f_name">Full name *</label><input type="text" id="f_name" required maxlength="80"></div>
-        <div><label for="f_cadetNo">Cadet ID number *</label><input type="text" id="f_cadetNo" required maxlength="30"></div>
+        <div>
+          <label for="f_cadetNo">Cadet ID number *</label>
+          <div class="with-btn">
+            <input type="text" id="f_cadetNo" required maxlength="30" placeholder="Generating...">
+            <button type="button" class="btn ghost small" id="autoNoBtn" title="Fill in the next free number">&#8635; Auto</button>
+          </div>
+        </div>
         <div><label for="f_phone">Phone number</label><input type="tel" id="f_phone" maxlength="25" placeholder="+233 ..."></div>
         <div>
           <label for="f_status">Status</label>
