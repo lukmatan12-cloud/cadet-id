@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isHead() {
+      return isAdmin() &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "head";
+    }
+
+    // Anyone with a card link can open ONE cadet record (get).
+    // Listing all cadets and any change is admin-only.
+    match /cadets/{cadetId} {
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    // Officer list. Each officer can read their own entry.
+    // Only the head admin can see all officers, add officers, or remove them.
+    // The head admin entry itself can only be created in the Firebase console.
+    match /admins/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || isHead();
+      allow list: if isHead();
+      allow create: if isHead() && request.resource.data.role == "officer";
+      allow delete: if isHead() && resource.data.role == "officer";
+      allow update: if false;
+    }
+  }
+}
