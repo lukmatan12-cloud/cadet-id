@@ -1,4 +1,7 @@
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { school } from "./config.js";
+import { auth, db } from "./firebase.js";
 
 const $ = (id) => document.getElementById(id);
 $("logo").src = school.logo;
@@ -89,6 +92,35 @@ $("startBtn").onclick = async () => {
   }
 };
 $("stopBtn").onclick = () => { stop(); status("Stopped."); };
+
+// ---------- photo (head admin only) ----------
+// Shown only to the head admin. It just reads a barcode from a picture, so it
+// grants no access: the cadet page it opens is the same one anyone can scan.
+onAuthStateChanged(auth, async (user) => {
+  let head = false;
+  if (user) {
+    try {
+      const snap = await getDoc(doc(db, "admins", user.uid));
+      head = snap.exists() && snap.data().role === "head";
+    } catch { head = false; }
+  }
+  $("photoLabel").classList.toggle("hidden", !head);
+});
+
+$("photo").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  stop();
+  status("Reading photo...");
+  try {
+    const text = await decode(file);
+    if (!text) throw new Error("none");
+    open(text);
+  } catch {
+    status("No barcode found in that photo. Take it closer and straight-on, or type the code.");
+  }
+};
 
 // ---------- typed code ----------
 $("manual").onsubmit = (e) => { e.preventDefault(); open($("code").value); };
