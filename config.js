@@ -1,11 +1,13 @@
 // ===== EDIT THIS FILE =====
 
-// 1) Paste your Firebase web app config here (Firebase console > Project settings > Your apps)
+// 1) Firebase web app config (Firebase console > Project settings > Your apps)
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyBVl_I3H2rlm2SR0r-Xhxj0QH2F_9zO8oE",
+  authDomain: "cucadets.firebaseapp.com",
+  projectId: "cucadets",
+  storageBucket: "cucadets.firebasestorage.app",
+  messagingSenderId: "1038698160866",
+  appId: "1:1038698160866:web:bfe7c6b84a53c651f474bb",
 };
 
 // 2) School details shown on the card and the scan page
