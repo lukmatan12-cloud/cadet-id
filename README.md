@@ -1,12 +1,13 @@
 # Central University Army Cadet ID System
 
-The printed card shows only school details and a barcode (Code 128). The
-barcode holds a 10-character card code. Scanning it on the site's scanner page
-(`scan.html`) opens `verify.html`, which loads the cadet's current details live.
-Admins edit details in `admin.html`; the code on the card never changes.
+The printed card shows only school details and a QR code. The QR holds a link
+to `verify.html` with the cadet's 10-character card code, so any phone camera
+opens the cadet's current details live. Admins edit details in `admin.html`;
+the code on the card never changes.
 
-- Scanner: https://lukmatan12-cloud.github.io/cadet-id/scan.html
-- Admin: https://lukmatan12-cloud.github.io/cadet-id/admin.html
+- Site: https://cucadet.pages.dev (hosted on Cloudflare Pages, free)
+- Scanner: https://cucadet.pages.dev/scan.html
+- Admin: https://cucadet.pages.dev/admin.html
 
 ## Files
 
@@ -15,7 +16,7 @@ Admins edit details in `admin.html`; the code on the card never changes.
 | `scan.html` / `scan.js` | Phone scanner: camera, photo, or typed code |
 | `verify.html` / `verify.js` | Public cadet page the scanner opens |
 | `admin.html` / `admin.js` | Login, add/edit cadets, officers, print cards |
-| `card.js` | Card design + barcode generation |
+| `card.js` | Card design + QR code generation |
 | `config.js` | **Edit this:** Firebase keys and school details |
 | `firestore.rules` | Database security rules |
 | `logo.jpg` | Cadet crest |
@@ -48,11 +49,15 @@ Admins edit details in `admin.html`; the code on the card never changes.
    - `username` = `lamaril` (your username, without the @ part)
 3. Save. You never need the Firebase console for officers again.
 
-### 5. Put the site online (GitHub Pages)
-1. In this repo: **Settings > Pages**: Source = **Deploy from a branch**, branch `main`, folder `/ (root)`.
-2. The site will be at `https://lukmatan12-cloud.github.io/cadet-id/`.
-3. Back in Firebase: **Authentication > Settings > Authorized domains > Add domain**:
-   `lukmatan12-cloud.github.io`.
+### 5. Put the site online (Cloudflare Pages)
+1. Cloudflare dashboard > **Compute (Workers & Pages)** > **Create** > **Pages** >
+   **Import an existing Git repository** > `cadet-id`.
+2. Framework preset **None**, build command empty, output directory `/`.
+3. The site is at `https://cucadet.pages.dev`. Every push to `main` updates it.
+4. Firebase: **Authentication > Settings > Authorized domains > Add domain**:
+   `cucadet.pages.dev`.
+5. `VERIFY_URL` in `config.js` must match this address: it is printed inside
+   every QR code, so keep the address working for as long as cards are in use.
 
 ### 6. Use it
 1. Open the admin page and log in with your username (e.g. `lamaril`) and password.
@@ -79,13 +84,13 @@ Admins edit details in `admin.html`; the code on the card never changes.
   email is not real). In the Firebase console delete your user under
   Authentication > Users, create a new one, and repeat setup step 4 with the
   new UID.
-- **How phones read the barcode:** a phone's normal camera app does not open
-  barcodes, so use the site's scanner page (works on Android and iPhone, no
-  install). Third-party barcode apps will only show the code text, which you
-  can type into the scanner page.
-- **Can't scan?** Each card prints its code under the barcode; type it into
-  the box on the scanner page. Moving the site later is safe: the card holds
-  only the code, not a web address.
+- **How phones read the card:** any phone camera opens the QR link directly.
+  Officers can also use the site's scanner page, which reads QR codes and the
+  older barcode cards.
+- **Can't scan?** Each card prints its code under the QR; type it into the
+  box on the scanner page.
+- **Don't move the site after printing QR cards:** the address
+  `cucadet.pages.dev` is inside every QR code.
 - **To block a lost or revoked card**, set status to **Suspended** or
   **Expired**. Deleting the cadet also works, but loses the record.
 - Emergency contact details are visible to **anyone** who scans the card.
@@ -93,7 +98,7 @@ Admins edit details in `admin.html`; the code on the card never changes.
 - Each card uses a random code (not the cadet number), so people can't guess
   other cadets' pages.
 - Print with a laser printer or good inkjet at 100% scale. A blurry or
-  shrunken barcode is the main cause of failed scans.
+  shrunken QR code is the main cause of failed scans.
 
 ## Testing on your own computer
 
