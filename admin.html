@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Cadet Records Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+</head>
+<body>
+  <header class="top">
+    <img id="logo" alt="Crest">
+    <div>
+      <div class="t1" id="schoolName"></div>
+      <div class="t2">Records Admin</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn ghost small" href="scan.html">Scanner</a>
+    <span id="who" style="font-size:13px"></span>
+    <button class="btn ghost small hidden" id="pwBtn">Change password</button>
+    <button class="btn ghost small hidden" id="logoutBtn">Log out</button>
+  </header>
+
+  <!-- Login -->
+  <section id="loginView" class="container hidden">
+    <form class="card-box login" id="loginForm">
+      <h2 style="margin-top:0">Authorized personnel</h2>
+      <label for="email">Username</label>
+      <input type="text" id="email" required autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="password">Password</label>
+      <input type="password" id="password" required autocomplete="current-password">
+      <div style="margin-top:14px"><button class="btn" type="submit">Log in</button></div>
+      <div class="error" id="loginErr"></div>
+    </form>
+  </section>
+
+  <!-- Not an admin -->
+  <section id="deniedView" class="container hidden">
+    <div class="card-box login">
+      <h2 style="margin-top:0">No access</h2>
+      <p>This account is signed in but is not on the admin list. Ask the unit administrator to add you.</p>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dashView" class="container hidden">
+    <div class="tabs hidden" id="tabs">
+      <button class="tab on" data-tab="cadetsPane">Cadets</button>
+      <button class="tab" data-tab="officersPane">Officers</button>
+    </div>
+
+    <div class="card-box hidden" id="officersPane">
+      <h3 style="margin-top:0">Add an officer</h3>
+      <form id="officerForm" class="grid2" autocomplete="off">
+        <div>
+          <label for="o_user">Username</label>
+          <input type="text" id="o_user" required maxlength="30" placeholder="e.g. sgt.mensah" autocapitalize="none" spellcheck="false">
+        </div>
+        <div>
+          <label for="o_pass">Password (at least 6 characters)</label>
+          <input type="text" id="o_pass" required minlength="6" maxlength="64" autocomplete="new-password">
+        </div>
+        <div style="margin-top:12px"><button class="btn" type="submit" id="o_add">Add officer</button></div>
+      </form>
+      <div class="error" id="o_err"></div>
+      <div class="notice hidden" id="o_ok"></div>
+
+      <h3>Officers</h3>
+      <table>
+        <thead><tr><th>Username</th><th>Role</th><th class="hide-sm">Added</th><th></th></tr></thead>
+        <tbody id="o_rows"></tbody>
+      </table>
+    </div>
+
+    <div class="card-box" id="cadetsPane">
+      <div class="toolbar">
+        <button class="btn" id="addBtn">+ Add cadet</button>
+        <input type="search" id="search" placeholder="Search name, ID, platoon...">
+        <div class="spacer" style="flex:1"></div>
+        <button class="btn ghost" id="printSelBtn" disabled>Print selected cards</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selAll" title="Select all"></th>
+            <th></th>
+            <th>Name</th>
+            <th>Cadet ID</th>
+            <th class="hide-sm">Rank</th>
+            <th class="hide-sm">Platoon</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="msg" id="listMsg">Loading...</div>
+    </div>
+  </section>
+
+  <!-- Editor -->
+  <div class="overlay hidden" id="editor">
+    <form class="card-box" id="cadetForm">
+      <h2 style="margin-top:0" id="editTitle">Add cadet</h2>
+      <div class="photo-edit">
+        <img id="photoPreview" alt="">
+        <div>
+          <label for="photoInput" style="margin-top:0">Photo (auto-resized)</label>
+          <input type="file" id="photoInput" accept="image/*">
+          <div><button type="button" class="btn ghost small" id="photoClear" style="margin-top:6px">Remove photo</button></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div><label for="f_name">Full name *</label><input type="text" id="f_name" required maxlength="80"></div>
+        <div><label for="f_cadetNo">Cadet ID number *</label><input type="text" id="f_cadetNo" required maxlength="30"></div>
+        <div><label for="f_phone">Phone number</label><input type="tel" id="f_phone" maxlength="25" placeholder="+233 ..."></div>
+        <div>
+          <label for="f_status">Status</label>
+          <select id="f_status">
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="expired">Expired</option>
+          </select>
+        </div>
+        <div><label for="f_rank">Rank</label><input type="text" id="f_rank" maxlength="40" list="ranks"></div>
+        <div><label for="f_unit">Platoon / Unit</label><input type="text" id="f_unit" maxlength="40"></div>
+        <div><label for="f_year">Year</label><input type="text" id="f_year" maxlength="20" placeholder="e.g. Level 200 / 2026"></div>
+        <div></div>
+        <div><label for="f_emergencyName">Emergency contact name</label><input type="text" id="f_emergencyName" maxlength="80"></div>
+        <div><label for="f_emergencyPhone">Emergency contact phone</label><input type="tel" id="f_emergencyPhone" maxlength="25"></div>
+      </div>
+      <datalist id="ranks">
+        <option>Cadet</option><option>Lance Corporal</option><option>Corporal</option>
+        <option>Sergeant</option><option>Staff Sergeant</option><option>Warrant Officer</option>
+        <option>Cadet Officer</option>
+      </datalist>
+      <div class="linkline" id="linkLine"></div>
+      <div class="toolbar" style="margin-top:16px; margin-bottom:0">
+        <button class="btn" type="submit" id="saveBtn">Save</button>
+        <button class="btn ghost" type="button" id="cancelBtn">Cancel</button>
+        <div style="flex:1"></div>
+        <button class="btn ghost" type="button" id="deleteBtn">Delete cadet</button>
+      </div>
+      <div class="error" id="formErr"></div>
+    </form>
+  </div>
+
+  <div id="printArea"></div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
