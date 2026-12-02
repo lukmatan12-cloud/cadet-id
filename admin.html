@@ -15,11 +15,6 @@
       <div class="t1" id="schoolName"></div>
       <div class="t2">Records Admin</div>
     </div>
-    <div class="spacer"></div>
-    <a class="btn ghost small" href="scan.html">Scanner</a>
-    <span id="who" style="font-size:13px"></span>
-    <button class="btn ghost small hidden" id="pwBtn">Change password</button>
-    <button class="btn ghost small hidden" id="logoutBtn">Log out</button>
   </header>
 
   <!-- Login -->
@@ -67,10 +62,10 @@
       <div class="notice hidden" id="o_ok"></div>
 
       <h3>Officers</h3>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Username</th><th>Role</th><th class="hide-sm">Added</th><th></th></tr></thead>
         <tbody id="o_rows"></tbody>
-      </table>
+      </table></div>
     </div>
 
     <div class="card-box" id="cadetsPane">
@@ -80,11 +75,11 @@
         <div class="spacer" style="flex:1"></div>
         <button class="btn ghost" id="printSelBtn" disabled>Print selected cards</button>
       </div>
-      <table>
+      <div class="table-wrap"><table>
         <thead>
           <tr>
             <th><input type="checkbox" id="selAll" title="Select all"></th>
-            <th></th>
+            <th class="hide-sm"></th>
             <th>Name</th>
             <th>Cadet ID</th>
             <th class="hide-sm">Rank</th>
@@ -94,7 +89,7 @@
           </tr>
         </thead>
         <tbody id="rows"></tbody>
-      </table>
+      </table></div>
       <div class="msg" id="listMsg">Loading...</div>
     </div>
   </section>

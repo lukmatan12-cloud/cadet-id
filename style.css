@@ -195,3 +195,47 @@ td img { width: 36px; height: 45px; object-fit: cover; border-radius: 4px; backg
 .home-crest { width: 130px; height: 130px; }
 .home h1 { font-size: 20px; margin: 12px 0 20px; }
 .btn.big { display: block; padding: 14px; font-size: 17px; margin-top: 10px; text-align: center; }
+
+/* ---------- menu ---------- */
+.menu-btn {
+  margin-left: auto; flex: none;
+  width: 44px; height: 44px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.25); background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+}
+.menu-btn span { display: block; width: 20px; height: 2px; background: #fff; border-radius: 2px; transition: .2s; }
+.menu-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-btn.open span:nth-child(2) { opacity: 0; }
+.menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.menu {
+  position: fixed; top: 70px; right: 12px; z-index: 20;
+  width: min(260px, calc(100vw - 24px));
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 6px; 
+}
+.menu a, .menu button {
+  display: block; width: 100%; text-align: left; padding: 11px 12px; border-radius: 8px;
+  color: var(--ink); text-decoration: none; font-weight: 600; background: none; border: 0; cursor: pointer;
+}
+.menu a:hover, .menu button:hover { background: #f1eee8; }
+.menu a.current { color: var(--red); }
+.menu .danger { color: var(--red); }
+.menu-extra:not(:empty) { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+.menu-who { font-size: 12px; color: var(--muted); padding: 8px 12px 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.table-wrap { overflow-x: auto; }
+.actions { white-space: nowrap; }
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  .top { padding: 10px 12px; gap: 10px; }
+  .top img { width: 42px; height: 42px; }
+  .top .t1 { font-size: 14px; }
+  .top .t2 { font-size: 11px; }
+  .menu { top: 62px; }
+  .container { padding: 0 10px 30px; margin-top: 12px; }
+  .card-box { padding: 14px; }
+  .toolbar input { max-width: none; flex: 1 1 100%; order: 3; }
+  th, td { padding: 8px 6px; }
+  .overlay { padding: 10px 8px; }
+  .actions .btn { display: block; width: 100%; margin: 3px 0 !important; text-align: center; }
+}

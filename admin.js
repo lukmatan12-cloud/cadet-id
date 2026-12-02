@@ -8,6 +8,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { db, auth, STATUS, toLogin, toUsername } from "./firebase.js";
 import { school, firebaseConfig } from "./config.js";
 import { printCards } from "./card.js";
+import { setMenuUser, clearMenuExtras, addMenuItem } from "./nav.js";
 
 const $ = (id) => document.getElementById(id);
 $("logo").src = school.logo;
@@ -33,10 +34,8 @@ $("loginForm").addEventListener("submit", async (e) => {
     $("loginErr").textContent = "Login failed: wrong username or password.";
   }
 });
-$("logoutBtn").onclick = () => signOut(auth);
-
 // Anyone logged in can change their OWN password
-$("pwBtn").onclick = async () => {
+async function changePassword() {
   const pw = prompt("New password (at least 6 characters):");
   if (pw === null) return;
   if (pw.length < 6) return alert("Password must be at least 6 characters.");
@@ -49,15 +48,16 @@ $("pwBtn").onclick = async () => {
       ? "For security, log out, log back in, then change your password straight away."
       : "Could not change password: " + err.message);
   }
-};
+}
 
 onAuthStateChanged(auth, async (user) => {
   if (unsub) { unsub(); unsub = null; }
   if (unsubOfficers) { unsubOfficers(); unsubOfficers = null; }
-  $("logoutBtn").classList.toggle("hidden", !user);
-  $("pwBtn").classList.toggle("hidden", !user);
-  $("who").textContent = user ? toUsername(user.email) : "";
+  clearMenuExtras();
+  setMenuUser(user ? "Signed in as " + toUsername(user.email) : "");
   if (!user) return show("loginView");
+  addMenuItem("Change password", changePassword);
+  addMenuItem("Log out", () => signOut(auth), { danger: true });
 
   let me = null;
   try {
@@ -68,6 +68,13 @@ onAuthStateChanged(auth, async (user) => {
 
   show("dashView");
   const isHead = me.role === "head";
+  // Menu shortcuts. Display only: the Officers data is still protected by the
+  // security rules, so showing this button to a non-head would reveal nothing.
+  clearMenuExtras();
+  addMenuItem("Cadets", () => switchTab("cadetsPane"));
+  if (isHead) addMenuItem("Officers", () => switchTab("officersPane"));
+  addMenuItem("Change password", changePassword);
+  addMenuItem("Log out", () => signOut(auth), { danger: true });
   $("tabs").classList.toggle("hidden", !isHead);
   switchTab("cadetsPane");
   if (isHead) watchOfficers();
@@ -116,11 +123,12 @@ function renderRows() {
     card.style.marginLeft = "4px";
     card.onclick = () => printCards([c.id]);
 
-    const actions = td(edit); actions.append(card);
+    const actions = td(edit); actions.append(card); actions.className = "actions";
     const rank = td(document.createTextNode(c.rank || "")); rank.className = "hide-sm";
     const unit = td(document.createTextNode(c.unit || "")); unit.className = "hide-sm";
 
-    tr.append(td(cb), td(img), td(document.createTextNode(c.name || "")),
+    const photo = td(img); photo.className = "hide-sm";
+    tr.append(td(cb), photo, td(document.createTextNode(c.name || "")),
       td(document.createTextNode(c.cadetNo || "")), rank, unit, td(pill), actions);
     return tr;
   });
