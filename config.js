@@ -27,5 +27,9 @@ export const school = {
 // The domain doesn't need to exist. Don't change it after officers are added.
 export const LOGIN_DOMAIN = "officers.cuac";
 
+// The page every card's QR code opens. Printed into each QR, so keep this
+// address working for as long as the cards are in use.
+export const VERIFY_URL = "https://cucadets.netlify.app/verify.html";
+
 // Cadet ID numbers look like CUAC-2026-0001 (prefix, year registered, number)
 export const ID_PREFIX = "CUAC";

@@ -83,7 +83,7 @@ $("startBtn").onclick = async () => {
     $("viewer").classList.remove("hidden");
     $("startBtn").classList.add("hidden");
     $("stopBtn").classList.remove("hidden");
-    status("Hold the barcode flat inside the box, about 10-15 cm away.");
+    status("Hold the QR code flat inside the box, about 10-15 cm away.");
     schedule();
   } catch (err) {
     console.error(err);
@@ -118,7 +118,7 @@ $("photo").onchange = async (e) => {
     if (!text) throw new Error("none");
     open(text);
   } catch {
-    status("No barcode found in that photo. Take it closer and straight-on, or type the code.");
+    status("No code found in that photo. Take it closer and straight-on, or type the code.");
   }
 };
 

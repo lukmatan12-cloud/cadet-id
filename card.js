@@ -1,4 +1,4 @@
-import { school } from "./config.js";
+import { school, VERIFY_URL } from "./config.js";
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -7,40 +7,37 @@ function el(tag, cls, text) {
   return e;
 }
 
-// Builds one card front. Only school info + barcode; cadet details live online.
-// The barcode holds the card code (e.g. 7KQ2MX9RTB). The website's scan page
-// reads it and opens verify.html?id=<code>.
+export const cardLink = (id) => `${VERIFY_URL}?id=${encodeURIComponent(id)}`;
+
+// Classic card front: school info on the left, QR code on the right.
+// The QR opens the cadet's live page; no cadet details are printed.
 export function makeCard(id) {
   const card = el("div", "id-card");
 
-  const head = el("div", "head");
+  const left = el("div", "left");
+  const row = el("div", "crest-row");
   const img = el("img");
   img.src = school.logo;
   img.alt = "";
   const names = el("div");
-  names.append(
-    el("div", "sch", school.name),
-    el("div", "unit", school.unit),
-    el("div", "tag", "CADET IDENTITY CARD"),
-  );
-  head.append(img, names);
+  names.append(el("div", "sch", school.name), el("div", "unit", school.unit));
+  row.append(img, names);
 
-  const mid = el("div", "mid");
   const det = el("div", "det");
   school.details.forEach((d) => det.appendChild(el("div", "", d)));
   const motto = el("div", "motto");
   motto.append(el("div", "", school.motto), el("div", "", school.slogan));
-  mid.append(det, motto);
+  left.append(row, el("div", "tag", "CADET IDENTITY CARD"), det, motto);
 
-  const bar = el("div", "bar");
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  window.JsBarcode(svg, id, { format: "CODE128", displayValue: false, margin: 0, height: 40, width: 2 });
-  svg.setAttribute("preserveAspectRatio", "none");
-  const cap = el("div", "cap");
-  cap.append(el("span", "code", id), el("span", "scan", "SCAN TO VERIFY"));
-  bar.append(svg, cap);
+  const right = el("div", "right");
+  const qrBox = el("div", "qr");
+  const qr = window.qrcode(0, "M");
+  qr.addData(cardLink(id));
+  qr.make();
+  qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  right.append(qrBox, el("div", "scan", "SCAN TO VERIFY"), el("div", "code", id));
 
-  card.append(head, mid, bar, el("div", "stripe"));
+  card.append(left, right, el("div", "stripe"));
   return card;
 }
 
