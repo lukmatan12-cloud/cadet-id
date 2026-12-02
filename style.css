@@ -79,7 +79,7 @@ button, input, select { font: inherit; }
 }
 .login { max-width: 360px; margin: 50px auto; }
 label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
-input[type=text], input[type=email], input[type=password], input[type=tel], input[type=search], select {
+input[type=text], input[type=email], input[type=password], input[type=tel], input[type=search], input[type=date], select {
   width: 100%; padding: 9px 10px; border: 1px solid #cfcac0; border-radius: 8px; background: #fff;
 }
 .btn {
@@ -164,6 +164,23 @@ td img { width: 36px; height: 45px; object-fit: cover; border-radius: 4px; backg
   background: linear-gradient(90deg, var(--red) 0 60%, var(--gold) 60% 80%, var(--ink) 80%);
 }
 
+/* ---------- card back ---------- */
+.id-card.back { flex-direction: column; padding: 3.5mm 5mm 0; }
+.id-card.blank { visibility: hidden; }
+.id-card .b-top { display: flex; align-items: center; gap: 2mm; }
+.id-card .b-top img { width: 9mm; height: 9mm; }
+.id-card .b-title .sch { font-size: 2.7mm; }
+.id-card .b-title .unit { font-size: 2.1mm; margin-top: .2mm; }
+.id-card .b-code { margin-left: auto; font-size: 1.8mm; font-family: Consolas, monospace; color: #777; letter-spacing: .3mm; }
+.id-card .b-issue { margin-top: 3mm; display: flex; align-items: baseline; gap: 2.5mm; }
+.id-card .b-label { font-size: 1.8mm; font-weight: 800; letter-spacing: .35mm; color: #555; }
+.id-card .b-date { font-size: 3.4mm; font-weight: 800; letter-spacing: .3mm; }
+.id-card .b-date.blank { width: 28mm; border-bottom: .25mm solid #333; height: 4mm; }
+.id-card .b-sigs { display: flex; gap: 6mm; margin-top: auto; margin-bottom: 5.5mm; }
+.id-card .b-sig { flex: 1; text-align: center; }
+.id-card .b-line { border-bottom: .25mm solid #222; height: 9mm; margin-bottom: .9mm; }
+.id-card .b-sub { font-size: 1.8mm; font-style: italic; color: var(--red-dark); margin-top: .3mm; }
+
 /* ---------- scanner page ---------- */
 .viewer { position: relative; background: #000; }
 .viewer video { display: block; width: 100%; max-height: 60vh; object-fit: cover; }
@@ -183,12 +200,15 @@ td img { width: 36px; height: 45px; object-fit: cover; border-radius: 4px; backg
   @page { size: A4; margin: 10mm; }
   body { background: #fff; }
   body.printing > *:not(#printArea) { display: none !important; }
-  body.printing #printArea {
-    display: grid !important;
+  body.printing #printArea { display: block !important; }
+  .sheet {
+    display: grid;
     grid-template-columns: repeat(2, 85.6mm);
     gap: 4mm 6mm;
     justify-content: center;
+    break-after: page;
   }
+  .sheet:last-child { break-after: auto; }
   .id-card { break-inside: avoid; }
 }
 

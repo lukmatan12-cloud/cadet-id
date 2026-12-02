@@ -1,6 +1,7 @@
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { db, STATUS } from "./firebase.js";
 import { school } from "./config.js";
+import { fmtIssueDate } from "./card.js";
 
 document.getElementById("logo").src = school.logo;
 document.getElementById("schoolName").textContent = school.name;
@@ -54,6 +55,7 @@ function render(c) {
   if (c.phone) add("Phone", c.phone, "tel:" + c.phone.replace(/[^\d+]/g, ""));
   add("Platoon / Unit", c.unit);
   add("Year", c.year);
+  add("Date of issue", fmtIssueDate(c.issueDate));
   add("Emergency contact", c.emergencyName);
   if (c.emergencyPhone) {
     add("Emergency phone", c.emergencyPhone, "tel:" + c.emergencyPhone.replace(/[^\d+]/g, ""));

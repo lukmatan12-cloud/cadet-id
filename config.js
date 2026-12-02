@@ -21,6 +21,7 @@ export const school = {
     "This card remains property of the unit",
   ],
   logo: "logo.jpg",
+  endorserTitle: "Master in Command (MIC)",
 };
 
 // Officer usernames are turned into logins like "sgt.mensah@officers.cuac".

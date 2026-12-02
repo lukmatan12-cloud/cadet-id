@@ -122,7 +122,7 @@ function renderRows() {
     card.className = "btn ghost small";
     card.textContent = "Card";
     card.style.marginLeft = "4px";
-    card.onclick = () => printCards([c.id]);
+    card.onclick = () => printCards([c]);
 
     const actions = td(edit); actions.append(card); actions.className = "actions";
     const rank = td(document.createTextNode(c.rank || "")); rank.className = "hide-sm";
@@ -153,7 +153,7 @@ $("selAll").onchange = (e) => {
   if (e.target.checked) cadets.forEach((c) => selected.add(c.id));
   renderRows();
 };
-$("printSelBtn").onclick = () => printCards([...selected]);
+$("printSelBtn").onclick = () => printCards(cadets.filter((c) => selected.has(c.id)));
 
 // ---------- cadet ID numbers (CUAC-2026-0001) ----------
 const thisYear = () => new Date().getFullYear();
@@ -186,7 +186,11 @@ async function fillAutoNumber() {
 $("autoNoBtn").onclick = fillAutoNumber;
 
 // ---------- editor ----------
-const FIELDS = ["name", "cadetNo", "phone", "rank", "unit", "year", "status", "emergencyName", "emergencyPhone"];
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+const FIELDS = ["name", "cadetNo", "phone", "rank", "unit", "year", "status", "emergencyName", "emergencyPhone", "issueDate"];
 
 function openEditor(c) {
   editingId = c ? c.id : null;
@@ -200,6 +204,7 @@ function openEditor(c) {
   $("formErr").textContent = "";
   autoSuggestion = "";
   if (!c) fillAutoNumber();   // new cadet: next number filled in for you
+  if (!c) $("f_issueDate").value = todayISO();
   $("editor").classList.remove("hidden");
   $("f_name").focus();
 }
