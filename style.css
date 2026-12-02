@@ -189,3 +189,9 @@ td img { width: 36px; height: 45px; object-fit: cover; border-radius: 4px; backg
   }
   .id-card { break-inside: avoid; }
 }
+
+/* ---------- home page ---------- */
+.home { padding: 26px 20px; text-align: center; }
+.home-crest { width: 130px; height: 130px; }
+.home h1 { font-size: 20px; margin: 12px 0 20px; }
+.btn.big { display: block; padding: 14px; font-size: 17px; margin-top: 10px; text-align: center; }
