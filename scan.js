@@ -85,26 +85,10 @@ $("startBtn").onclick = async () => {
   } catch (err) {
     console.error(err);
     stop();
-    status("Camera could not start. Allow camera access, or use a photo / type the code.");
+    status("Camera could not start. Allow camera access, or type the code below.");
   }
 };
 $("stopBtn").onclick = () => { stop(); status("Stopped."); };
-
-// ---------- photo ----------
-$("photo").onchange = async (e) => {
-  const file = e.target.files[0];
-  e.target.value = "";
-  if (!file) return;
-  stop();
-  status("Reading photo...");
-  try {
-    const text = await decode(file);
-    if (!text) throw new Error("none");
-    open(text);
-  } catch {
-    status("No barcode found in that photo. Take it closer and straight-on, or type the code.");
-  }
-};
 
 // ---------- typed code ----------
 $("manual").onsubmit = (e) => { e.preventDefault(); open($("code").value); };
